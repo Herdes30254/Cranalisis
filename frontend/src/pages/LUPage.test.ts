@@ -8,11 +8,10 @@ import {
   parseLUDraftInputs,
   resizeLUDraft,
   serializeLUDraftSignature,
-  shouldShowLUSolutionMarker,
 } from './LUPage';
 
 describe('LUPage state and workflow helpers', () => {
-  it('loads canonical LU presets, parses cells, and gates solution marker to factorized step', () => {
+  it('loads canonical LU presets, parses cells, and produces start-to-factorized trace steps', () => {
     const preset3x3 = getLinearPresetById('lu-3x3-clase');
     const draft = buildLUDraftFromPreset(preset3x3);
     expect(draft.dimension).toBe(3);
@@ -36,11 +35,9 @@ describe('LUPage state and workflow helpers', () => {
 
     const steps = extractLUSteps(result);
     expect(steps[0]?.kind).toBe('start');
-    expect(shouldShowLUSolutionMarker(result, steps[0])).toBe(false);
 
     const finalStep = steps[steps.length - 1];
     expect(finalStep?.kind).toBe('factorized');
-    expect(shouldShowLUSolutionMarker(result, finalStep)).toBe(true);
   });
 
   it('reproduces ZERO_PIVOT and one-click partial-pivoting recovery on the confirmed system', () => {
@@ -69,7 +66,7 @@ describe('LUPage state and workflow helpers', () => {
     expect(firstAttempt.ok).toBe(false);
     if (!firstAttempt.ok) {
       expect(firstAttempt.error).toEqual({ code: 'ZERO_PIVOT', pivotRowIndex: 0 });
-      expect(shouldShowLUSolutionMarker(firstAttempt, extractLUSteps(firstAttempt)[0])).toBe(false);
+      expect(extractLUSteps(firstAttempt)[0]?.kind).toBe('start');
     }
 
     const retryAttempt = solveLinearSystemWithLU(

@@ -4,14 +4,12 @@ import {
   Calculator,
   CheckCircle2,
   ChevronDown,
-  Compass,
   Eraser,
   Layers,
   ListOrdered,
   ShieldAlert,
   Sparkles,
 } from 'lucide-react';
-import { readVectorEntry } from '@cranalisis/backend/matrixAccess';
 import { solveLinearSystemWithLU } from '@cranalisis/backend/methods/lu';
 import { parseNumericInput } from '@cranalisis/backend/numeric';
 import { getLinearPresetsForRoute } from '@cranalisis/backend/presets/linearPresets';
@@ -36,8 +34,6 @@ import {
   formatColumnVectorLatex,
   formatTupleVector,
 } from '@/format/formatNumber';
-import { CartesianPlane2D } from '@/components/charts/CartesianPlane2D';
-import { Planes3D } from '@/components/charts/Planes3D';
 import { MethodWorkspaceLayout, Panel } from '@/components/layout/Panel';
 import { MatrixInput } from '@/components/math/MatrixInput';
 import { MatrixTex } from '@/components/math/MatrixTex';
@@ -51,7 +47,6 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from '@/components/ui/collapsible';
-import { ContinuousTabs, type ContinuousTabItem } from '@/components/ui/continuous-tabs';
 import {
   Empty,
   EmptyDescription,
@@ -64,7 +59,6 @@ import { Separator } from '@/components/ui/separator';
 import { Switch } from '@/components/ui/switch';
 import type { PlotThemeTokens } from '@/hooks/usePlotTheme';
 import { useStepper } from '@/hooks/useStepper';
-import type { ThemeMode } from '@/hooks/useTheme';
 import { cn } from '@/lib/utils';
 
 const DEFAULT_LU_DIMENSION = 3;
@@ -73,11 +67,6 @@ const LU_PRESET_LABELS: Partial<Record<LinearPresetId, string>> = {
   'lu-3x3-clase': 'Sistema 3×3 (clase)',
   'lu-robotica-clase': 'Robótica 3×3 (clase)',
 };
-
-const LU_VIEW_TABS: readonly ContinuousTabItem[] = [
-  { id: 'procedure', label: 'Procedimiento', icon: <ListOrdered className="size-4" /> },
-  { id: 'charts', label: 'Gráficos', icon: <Compass className="size-4" /> },
-];
 
 export interface LUDraftState {
   dimension: number;
@@ -206,13 +195,6 @@ export function extractLUSteps(result: Result<LUTrace, PartialLUTrace>): readonl
   return result.partialTrace?.steps ?? [];
 }
 
-export function shouldShowLUSolutionMarker(
-  result: Result<LUTrace, PartialLUTrace>,
-  activeStep: LUStep | undefined
-): boolean {
-  return result.ok && activeStep?.kind === 'factorized';
-}
-
 function SubstitutionCollapsibleSection({
   title,
   formulaLatex,
@@ -300,11 +282,10 @@ function SubstitutionCollapsibleSection({
 
 export interface LUPageProps {
   decimalDigits: number;
-  theme: ThemeMode;
   plotTheme: PlotThemeTokens;
 }
 
-export function LUPage({ decimalDigits, theme, plotTheme }: LUPageProps) {
+export function LUPage({ decimalDigits, plotTheme }: LUPageProps) {
   const baseId = useId();
   const pivotingSwitchId = `${baseId}-pivoting-switch`;
   const formErrorAlertId = `${baseId}-form-error`;
@@ -314,7 +295,6 @@ export function LUPage({ decimalDigits, theme, plotTheme }: LUPageProps) {
   const [draft, setDraft] = useState<LUDraftState>(() => createDefaultLUDraft());
   const [validationError, setValidationError] = useState<MethodError | null>(null);
   const [execution, setExecution] = useState<LUExecutionRecord | null>(null);
-  const [activeTabId, setActiveTabId] = useState<string>('procedure');
 
   const steps = useMemo(
     () => (execution !== null ? extractLUSteps(execution.result) : []),
@@ -387,7 +367,6 @@ export function LUPage({ decimalDigits, theme, plotTheme }: LUPageProps) {
     setDraft(createDefaultLUDraft());
     setValidationError(null);
     setExecution(null);
-    setActiveTabId('procedure');
   };
 
   const handleCalculate = () => {
@@ -445,31 +424,6 @@ export function LUPage({ decimalDigits, theme, plotTheme }: LUPageProps) {
       result: retryResult,
     }));
   };
-
-  const showSolutionMarker =
-    execution !== null && shouldShowLUSolutionMarker(execution.result, activeStep);
-
-  const solutionPoint2D: [number, number] | undefined = useMemo(() => {
-    if (!showSolutionMarker || execution === null || !execution.result.ok) {
-      return undefined;
-    }
-    const sol = execution.result.value.solutionVectorX;
-    if (sol.length !== 2) {
-      return undefined;
-    }
-    return [readVectorEntry(sol, 0), readVectorEntry(sol, 1)];
-  }, [showSolutionMarker, execution]);
-
-  const solutionPoint3D: [number, number, number] | undefined = useMemo(() => {
-    if (!showSolutionMarker || execution === null || !execution.result.ok) {
-      return undefined;
-    }
-    const sol = execution.result.value.solutionVectorX;
-    if (sol.length !== 3) {
-      return undefined;
-    }
-    return [readVectorEntry(sol, 0), readVectorEntry(sol, 1), readVectorEntry(sol, 2)];
-  }, [showSolutionMarker, execution]);
 
   const activeStepMatrixP = useMemo(() => {
     if (activeStep === undefined) {
@@ -610,7 +564,7 @@ export function LUPage({ decimalDigits, theme, plotTheme }: LUPageProps) {
     execution === null ? (
       <Panel
         title="Resultados de la factorización LU"
-        description="El procedimiento paso a paso, las sustituciones y la vista geométrica aparecerán al confirmar el sistema."
+        description="El procedimiento paso a paso, las sustituciones y la comprobación aparecerán al confirmar el sistema."
       >
         <Empty className="border border-dashed border-border bg-muted/20 py-10">
           <EmptyHeader>
@@ -628,12 +582,10 @@ export function LUPage({ decimalDigits, theme, plotTheme }: LUPageProps) {
     ) : (
       <div className="flex flex-col gap-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <ContinuousTabs
-            tabs={LU_VIEW_TABS}
-            value={activeTabId}
-            onValueChange={setActiveTabId}
-            ariaLabel="Vistas de Factorización LU"
-          />
+          <div className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-1.5 text-sm font-medium text-foreground shadow-xs">
+            <ListOrdered aria-hidden="true" className="size-4" />
+            <span>Procedimiento</span>
+          </div>
 
           <div className="flex flex-wrap items-center gap-2">
             {execution.result.ok ? (
@@ -677,222 +629,169 @@ export function LUPage({ decimalDigits, theme, plotTheme }: LUPageProps) {
           ariaLabel="Controles de pasos de factorización LU"
         />
 
-        {activeTabId === 'procedure' ? (
-          <div className="flex flex-col gap-4">
-            {activeStep !== undefined && formattedActiveStep !== null ? (
-              <Panel
-                title={formattedActiveStep.title}
-                description="Matrices L y U actualizadas en el paso seleccionado."
-                action={
-                  <Badge variant="secondary" className="font-mono tabular-nums">
-                    {formattedActiveStep.operationText}
-                  </Badge>
-                }
-              >
-                <div className="flex flex-col gap-4">
-                  <div className="flex flex-col gap-2 rounded-lg border border-border bg-muted/30 px-4 py-3">
-                    <Tex latex={formattedActiveStep.operationLatex} block />
-                    {formattedActiveStep.lowerFactorNoteLatex !== undefined ? (
-                      <div className="flex justify-center">
-                        <Badge variant="outline">
-                          <Tex latex={formattedActiveStep.lowerFactorNoteLatex} />
-                        </Badge>
-                      </div>
-                    ) : null}
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
-                    <span className="font-medium text-foreground">Referencias de color:</span>
-                    <span className="inline-flex items-center gap-1.5">
-                      <span
-                        aria-hidden="true"
-                        className="size-2.5 rounded-full border border-border"
-                        style={{ backgroundColor: plotTheme.pivotHex }}
-                      />
-                      <span>Pivote</span>
-                    </span>
-                    <span className="inline-flex items-center gap-1.5">
-                      <span
-                        aria-hidden="true"
-                        className="size-2.5 rounded-full border border-border"
-                        style={{ backgroundColor: plotTheme.modifiedHex }}
-                      />
-                      <span>Fila o factor modificado</span>
-                    </span>
-                    <span className="inline-flex items-center gap-1.5">
-                      <span
-                        aria-hidden="true"
-                        className="size-2.5 rounded-full border border-border"
-                        style={{ backgroundColor: plotTheme.convergedHex }}
-                      />
-                      <span>Factorización final</span>
-                    </span>
-                  </div>
-
-                  <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-                    <div className="rounded-lg border border-border bg-muted/20 p-3">
-                      <MatrixTex
-                        matrix={activeStep.matrixL}
-                        decimalDigits={decimalDigits}
-                        highlights={formattedActiveStep.highlightsL}
-                        plotTheme={plotTheme}
-                        prefixLatex="L"
-                        ariaLabel="Matriz triangular inferior L"
-                      />
-                    </div>
-                    <div className="rounded-lg border border-border bg-muted/20 p-3">
-                      <MatrixTex
-                        matrix={activeStep.matrixU}
-                        decimalDigits={decimalDigits}
-                        highlights={formattedActiveStep.highlightsU}
-                        plotTheme={plotTheme}
-                        prefixLatex="U"
-                        ariaLabel="Matriz triangular superior U"
-                      />
-                    </div>
-                  </div>
-
-                  {activeStepMatrixP !== null &&
-                  (execution.confirmedEnablePartialPivoting || hasRowSwaps) ? (
-                    <div className="rounded-lg border border-border bg-muted/20 p-3">
-                      <MatrixTex
-                        matrix={activeStepMatrixP}
-                        decimalDigits={decimalDigits}
-                        plotTheme={plotTheme}
-                        prefixLatex="P"
-                        ariaLabel="Matriz de permutación P"
-                      />
+        <div className="flex flex-col gap-4">
+          {activeStep !== undefined && formattedActiveStep !== null ? (
+            <Panel
+              title={formattedActiveStep.title}
+              description="Matrices L y U actualizadas en el paso seleccionado."
+              action={
+                <Badge variant="secondary" className="font-mono tabular-nums">
+                  {formattedActiveStep.operationText}
+                </Badge>
+              }
+            >
+              <div className="flex flex-col gap-4">
+                <div className="flex flex-col gap-2 rounded-lg border border-border bg-muted/30 px-4 py-3">
+                  <Tex latex={formattedActiveStep.operationLatex} block />
+                  {formattedActiveStep.lowerFactorNoteLatex !== undefined ? (
+                    <div className="flex justify-center">
+                      <Badge variant="outline">
+                        <Tex latex={formattedActiveStep.lowerFactorNoteLatex} />
+                      </Badge>
                     </div>
                   ) : null}
                 </div>
-              </Panel>
-            ) : null}
 
-            <SubstitutionCollapsibleSection
-              title="Sustitución hacia adelante"
-              formulaLatex={hasRowSwaps ? 'Ly = Pb' : 'Ly = b'}
-              steps={forwardSubstitutionSteps}
-              variableSymbol="y"
-              resultVector={execution.result.ok ? execution.result.value.intermediateVectorY : undefined}
-              decimalDigits={decimalDigits}
-              defaultOpen={execution.result.ok && activeStep?.kind === 'factorized'}
-            />
+                <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
+                  <span className="font-medium text-foreground">Referencias de color:</span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span
+                      aria-hidden="true"
+                      className="size-2.5 rounded-full border border-border"
+                      style={{ backgroundColor: plotTheme.pivotHex }}
+                    />
+                    <span>Pivote</span>
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span
+                      aria-hidden="true"
+                      className="size-2.5 rounded-full border border-border"
+                      style={{ backgroundColor: plotTheme.modifiedHex }}
+                    />
+                    <span>Fila o factor modificado</span>
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span
+                      aria-hidden="true"
+                      className="size-2.5 rounded-full border border-border"
+                      style={{ backgroundColor: plotTheme.convergedHex }}
+                    />
+                    <span>Factorización final</span>
+                  </span>
+                </div>
 
-            <SubstitutionCollapsibleSection
-              title="Sustitución hacia atrás"
-              formulaLatex="Ux = y"
-              steps={backwardSubstitutionSteps}
-              variableSymbol="x"
-              resultVector={execution.result.ok ? execution.result.value.solutionVectorX : undefined}
-              decimalDigits={decimalDigits}
-              defaultOpen={execution.result.ok && activeStep?.kind === 'factorized'}
-            />
-
-            {execution.result.ok && formattedVerification !== null ? (
-              <Panel
-                title="Solución y comprobaciones"
-                description="Verificación de determinantes con signo por intercambios y residuo en norma infinito."
-                action={
-                  <Badge variant="outline" className="tabular-nums">
-                    {execution.result.value.rowSwapCount}{' '}
-                    {execution.result.value.rowSwapCount === 1 ? 'intercambio' : 'intercambios'}
-                  </Badge>
-                }
-              >
-                <div className="flex flex-col gap-4">
-                  <div className="rounded-lg border border-border bg-muted/25 px-4 py-3">
-                    <Tex
-                      latex={`x = ${formatColumnVectorLatex(execution.result.value.solutionVectorX, decimalDigits)}`}
-                      block
-                      ariaLabel="Vector solución x"
+                <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+                  <div className="rounded-lg border border-border bg-muted/20 p-3">
+                    <MatrixTex
+                      matrix={activeStep.matrixL}
+                      decimalDigits={decimalDigits}
+                      highlights={formattedActiveStep.highlightsL}
+                      plotTheme={plotTheme}
+                      prefixLatex="L"
+                      ariaLabel="Matriz triangular inferior L"
                     />
                   </div>
-
-                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                    <div className="rounded-lg border border-border bg-card p-3">
-                      <p className="text-xs text-muted-foreground">det(A)</p>
-                      <p className="mt-1 font-mono text-sm font-semibold text-foreground tabular-nums">
-                        {formattedVerification.determinantAText}
-                      </p>
-                    </div>
-                    <div className="rounded-lg border border-border bg-card p-3">
-                      <p className="text-xs text-muted-foreground">det(L) · det(U)</p>
-                      <p className="mt-1 font-mono text-sm font-semibold text-foreground tabular-nums">
-                        {formattedVerification.determinantLText} ·{' '}
-                        {formattedVerification.determinantUText}
-                      </p>
-                    </div>
-                    <div className="rounded-lg border border-border bg-card p-3">
-                      <p className="text-xs text-muted-foreground">Residuo ‖Ax − b‖∞</p>
-                      <p className="mt-1 font-mono text-sm font-semibold text-foreground tabular-nums">
-                        {formattedVerification.residualText}
-                      </p>
-                    </div>
-                  </div>
-
-                  <Separator />
-
-                  <div className="flex flex-col gap-2">
-                    <Tex latex={formattedVerification.determinantPALatex} block />
-                    <Tex latex={formattedVerification.determinantALatex} block />
-                    <Tex latex={formattedVerification.residualLatex} block />
+                  <div className="rounded-lg border border-border bg-muted/20 p-3">
+                    <MatrixTex
+                      matrix={activeStep.matrixU}
+                      decimalDigits={decimalDigits}
+                      highlights={formattedActiveStep.highlightsU}
+                      plotTheme={plotTheme}
+                      prefixLatex="U"
+                      ariaLabel="Matriz triangular superior U"
+                    />
                   </div>
                 </div>
-              </Panel>
-            ) : null}
-          </div>
-        ) : (
-          <div className="flex flex-col gap-3">
-            {execution.result.ok && !showSolutionMarker && execution.confirmedMatrixA.length <= 3 ? (
-              <div className="rounded-lg border border-border bg-muted/30 px-4 py-2.5 text-xs text-muted-foreground">
-                El sistema se muestra como referencia fija. Seleccione el paso{' '}
-                <strong className="text-foreground">Factorización completada</strong> para resaltar
-                el marcador de la solución.
-              </div>
-            ) : null}
 
-            {execution.confirmedMatrixA.length === 2 ? (
-              <CartesianPlane2D
-                coefficientMatrixA={execution.confirmedMatrixA}
-                rightHandSideVectorB={execution.confirmedVectorB}
-                solutionPoint={solutionPoint2D}
-                decimalDigits={decimalDigits}
-                theme={theme}
-                plotTheme={plotTheme}
-                title="Geometría del sistema 2×2"
-              />
-            ) : execution.confirmedMatrixA.length === 3 ? (
-              <Planes3D
-                coefficientMatrixA={execution.confirmedMatrixA}
-                rightHandSideVectorB={execution.confirmedVectorB}
-                solutionPoint={solutionPoint3D}
-                decimalDigits={decimalDigits}
-                theme={theme}
-                plotTheme={plotTheme}
-                title="Geometría del sistema 3×3"
-              />
-            ) : (
-              <Panel
-                title="Gráfico geométrico no disponible"
-                description={`Dimensión confirmada: ${execution.confirmedMatrixA.length}×${execution.confirmedMatrixA.length}.`}
-              >
-                <Empty className="border border-dashed border-border bg-muted/20 py-10">
-                  <EmptyHeader>
-                    <EmptyMedia variant="icon">
-                      <Compass />
-                    </EmptyMedia>
-                    <EmptyTitle>Dimensión n ≥ 4 no representable</EmptyTitle>
-                    <EmptyDescription>
-                      La representación geométrica de rectas y planos aplica únicamente a sistemas
-                      de dimensión 2×2 y 3×3. El procedimiento algebraico y las sustituciones siguen
-                      disponibles en la pestaña Procedimiento.
-                    </EmptyDescription>
-                  </EmptyHeader>
-                </Empty>
-              </Panel>
-            )}
-          </div>
-        )}
+                {activeStepMatrixP !== null &&
+                (execution.confirmedEnablePartialPivoting || hasRowSwaps) ? (
+                  <div className="rounded-lg border border-border bg-muted/20 p-3">
+                    <MatrixTex
+                      matrix={activeStepMatrixP}
+                      decimalDigits={decimalDigits}
+                      plotTheme={plotTheme}
+                      prefixLatex="P"
+                      ariaLabel="Matriz de permutación P"
+                    />
+                  </div>
+                ) : null}
+              </div>
+            </Panel>
+          ) : null}
+
+          <SubstitutionCollapsibleSection
+            title="Sustitución hacia adelante"
+            formulaLatex={hasRowSwaps ? 'Ly = Pb' : 'Ly = b'}
+            steps={forwardSubstitutionSteps}
+            variableSymbol="y"
+            resultVector={execution.result.ok ? execution.result.value.intermediateVectorY : undefined}
+            decimalDigits={decimalDigits}
+            defaultOpen={execution.result.ok && activeStep?.kind === 'factorized'}
+          />
+
+          <SubstitutionCollapsibleSection
+            title="Sustitución hacia atrás"
+            formulaLatex="Ux = y"
+            steps={backwardSubstitutionSteps}
+            variableSymbol="x"
+            resultVector={execution.result.ok ? execution.result.value.solutionVectorX : undefined}
+            decimalDigits={decimalDigits}
+            defaultOpen={execution.result.ok && activeStep?.kind === 'factorized'}
+          />
+
+          {execution.result.ok && formattedVerification !== null ? (
+            <Panel
+              title="Solución y comprobaciones"
+              description="Verificación de determinantes con signo por intercambios y residuo en norma infinito."
+              action={
+                <Badge variant="outline" className="tabular-nums">
+                  {execution.result.value.rowSwapCount}{' '}
+                  {execution.result.value.rowSwapCount === 1 ? 'intercambio' : 'intercambios'}
+                </Badge>
+              }
+            >
+              <div className="flex flex-col gap-4">
+                <div className="rounded-lg border border-border bg-muted/25 px-4 py-3">
+                  <Tex
+                    latex={`x = ${formatColumnVectorLatex(execution.result.value.solutionVectorX, decimalDigits)}`}
+                    block
+                    ariaLabel="Vector solución x"
+                  />
+                </div>
+
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                  <div className="rounded-lg border border-border bg-card p-3">
+                    <p className="text-xs text-muted-foreground">det(A)</p>
+                    <p className="mt-1 font-mono text-sm font-semibold text-foreground tabular-nums">
+                      {formattedVerification.determinantAText}
+                    </p>
+                  </div>
+                  <div className="rounded-lg border border-border bg-card p-3">
+                    <p className="text-xs text-muted-foreground">det(L) · det(U)</p>
+                    <p className="mt-1 font-mono text-sm font-semibold text-foreground tabular-nums">
+                      {formattedVerification.determinantLText} ·{' '}
+                      {formattedVerification.determinantUText}
+                    </p>
+                  </div>
+                  <div className="rounded-lg border border-border bg-card p-3">
+                    <p className="text-xs text-muted-foreground">Residuo ‖Ax − b‖∞</p>
+                    <p className="mt-1 font-mono text-sm font-semibold text-foreground tabular-nums">
+                      {formattedVerification.residualText}
+                    </p>
+                  </div>
+                </div>
+
+                <Separator />
+
+                <div className="flex flex-col gap-2">
+                  <Tex latex={formattedVerification.determinantPALatex} block />
+                  <Tex latex={formattedVerification.determinantALatex} block />
+                  <Tex latex={formattedVerification.residualLatex} block />
+                </div>
+              </div>
+            </Panel>
+          ) : null}
+        </div>
       </div>
     );
 

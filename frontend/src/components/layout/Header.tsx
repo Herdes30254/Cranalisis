@@ -1,33 +1,12 @@
 import { Menu } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Label } from '@/components/ui/label';
-import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
-import { Separator } from '@/components/ui/separator';
-import {
-  MAXIMUM_DECIMAL_DIGITS,
-  MINIMUM_DECIMAL_DIGITS,
-} from '@/format/formatNumber';
 import { ThemeToggle } from './ThemeToggle';
-
-const DECIMAL_DIGIT_OPTIONS = Array.from(
-  { length: MAXIMUM_DECIMAL_DIGITS - MINIMUM_DECIMAL_DIGITS + 1 },
-  (_, offset) => MINIMUM_DECIMAL_DIGITS + offset
-);
 
 export interface HeaderProps {
   routeTitle: string;
   routeCategory: 'S.L' | 'N.L';
   routeSubtitle: string;
-  decimalDigits: number;
-  onDecimalDigitsChange: (nextDecimalDigits: number) => void;
   isDarkTheme: boolean;
   onToggleTheme: () => void;
   isMobileMenuOpen: boolean;
@@ -38,8 +17,6 @@ export function Header({
   routeTitle,
   routeCategory,
   routeSubtitle,
-  decimalDigits,
-  onDecimalDigitsChange,
   isDarkTheme,
   onToggleTheme,
   isMobileMenuOpen,
@@ -80,48 +57,6 @@ export function Header({
         </div>
 
         <div className="flex items-center gap-3">
-          <div className="flex items-center gap-2">
-            <Label
-              htmlFor="global-decimal-digits-select"
-              className="text-xs text-muted-foreground"
-            >
-              Decimales
-            </Label>
-            <Select
-              value={String(decimalDigits)}
-              onValueChange={(nextValue) => {
-                const parsed = Number.parseInt(nextValue, 10);
-                if (Number.isInteger(parsed)) {
-                  onDecimalDigitsChange(parsed);
-                }
-              }}
-            >
-              <SelectTrigger
-                id="global-decimal-digits-select"
-                size="sm"
-                className="w-24 tabular-nums"
-                aria-label="Cantidad de decimales mostrados"
-              >
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent position="popper" align="end">
-                <SelectGroup>
-                  {DECIMAL_DIGIT_OPTIONS.map((digitCount) => (
-                    <SelectItem
-                      key={digitCount}
-                      value={String(digitCount)}
-                      className="tabular-nums"
-                    >
-                      {digitCount} dec.
-                    </SelectItem>
-                  ))}
-                </SelectGroup>
-              </SelectContent>
-            </Select>
-          </div>
-
-          <Separator orientation="vertical" className="hidden h-5 sm:block" />
-
           <ThemeToggle isDarkTheme={isDarkTheme} onToggleTheme={onToggleTheme} />
         </div>
       </div>

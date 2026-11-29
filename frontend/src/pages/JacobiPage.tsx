@@ -45,9 +45,7 @@ import {
   formatTupleVector,
 } from '@/format/formatNumber';
 import { CartesianPlane2D, type TrajectoryPoint2D } from '@/components/charts/CartesianPlane2D';
-import { ConvergencePlot } from '@/components/charts/ConvergencePlot';
 import { ErrorPlot, type ErrorPlotSeries } from '@/components/charts/ErrorPlot';
-import { Planes3D, type TrajectoryPoint3D } from '@/components/charts/Planes3D';
 import { MethodWorkspaceLayout, Panel } from '@/components/layout/Panel';
 import { DiagonalDominanceBadge } from '@/components/math/DiagonalDominanceBadge';
 import { IterationTable, type IterationTableRow } from '@/components/math/IterationTable';
@@ -443,16 +441,6 @@ export function JacobiPage({ decimalDigits, theme, plotTheme }: JacobiPageProps)
     [iterations]
   );
 
-  const convergenceSteps = useMemo(
-    () =>
-      iterations.map((row, stepIndex) => ({
-        iterationIndex: row.iterationIndex,
-        stepIndex,
-        stateVectorX: row.stateVectorX,
-      })),
-    [iterations]
-  );
-
   const errorPlotSeries: ErrorPlotSeries[] = useMemo(
     () => [
       {
@@ -475,20 +463,6 @@ export function JacobiPage({ decimalDigits, theme, plotTheme }: JacobiPageProps)
     return iterations.map((row) => ({
       iterationIndex: row.iterationIndex,
       point: [readVectorEntry(row.stateVectorX, 0), readVectorEntry(row.stateVectorX, 1)] as const,
-    }));
-  }, [execution, iterations]);
-
-  const trajectoryPoints3D: TrajectoryPoint3D[] | undefined = useMemo(() => {
-    if (execution === null || execution.confirmedMatrixA.length !== 3) {
-      return undefined;
-    }
-    return iterations.map((row) => ({
-      iterationIndex: row.iterationIndex,
-      point: [
-        readVectorEntry(row.stateVectorX, 0),
-        readVectorEntry(row.stateVectorX, 1),
-        readVectorEntry(row.stateVectorX, 2),
-      ] as const,
     }));
   }, [execution, iterations]);
 
@@ -932,16 +906,6 @@ export function JacobiPage({ decimalDigits, theme, plotTheme }: JacobiPageProps)
           />
         ) : (
           <div className="flex flex-col gap-4">
-            <ConvergencePlot
-              steps={convergenceSteps}
-              variableLabels={variableLabels}
-              activeStepIndex={stepper.activeStepIndex}
-              onSelectStep={stepper.setActiveStepIndex}
-              decimalDigits={decimalDigits}
-              plotTheme={plotTheme}
-              uiRevision={`jacobi-conv-${execution.executionId}`}
-            />
-
             <ErrorPlot
               series={errorPlotSeries}
               stoppingErrorTolerance={execution.confirmedTolerance}
@@ -965,38 +929,7 @@ export function JacobiPage({ decimalDigits, theme, plotTheme }: JacobiPageProps)
                 plotTheme={plotTheme}
                 title="Trayectoria en el plano 2D"
               />
-            ) : execution.confirmedMatrixA.length === 3 && trajectoryPoints3D !== undefined ? (
-              <Planes3D
-                coefficientMatrixA={execution.confirmedMatrixA}
-                rightHandSideVectorB={execution.confirmedVectorB}
-                trajectoryPoints={trajectoryPoints3D}
-                activeStepIndex={stepper.activeStepIndex}
-                converged={isConvergedRun}
-                onSelectStep={stepper.setActiveStepIndex}
-                decimalDigits={decimalDigits}
-                theme={theme}
-                plotTheme={plotTheme}
-                title="Trayectoria en planos 3D"
-              />
-            ) : (
-              <Panel
-                title="Trayectoria geométrica no disponible"
-                description={`Dimensión confirmada: ${execution.confirmedMatrixA.length}×${execution.confirmedMatrixA.length}.`}
-              >
-                <Empty className="border border-dashed border-border bg-muted/20 py-8">
-                  <EmptyHeader>
-                    <EmptyMedia variant="icon">
-                      <Compass />
-                    </EmptyMedia>
-                    <EmptyTitle>Dimensión n ≥ 4 no representable</EmptyTitle>
-                    <EmptyDescription>
-                      Las gráficas de convergencia y error siguen disponibles arriba; la vista
-                      geométrica de rectas y planos aplica únicamente a sistemas 2×2 y 3×3.
-                    </EmptyDescription>
-                  </EmptyHeader>
-                </Empty>
-              </Panel>
-            )}
+            ) : null}
           </div>
         )}
       </div>

@@ -20,13 +20,21 @@ import {
   formatNewtonSeedStep,
   formatSymbolicNewtonSystem,
 } from './formatNewton';
-import { formatNumber } from './formatNumber';
+import { DEFAULT_DECIMAL_DIGITS, formatNumber } from './formatNumber';
 
 function expectValidKatex(latex: string): void {
   expect(() => katex.renderToString(latex, { throwOnError: true })).not.toThrow();
 }
 
 describe('formatNumber', () => {
+  it('defaults to 5 decimal digits', () => {
+    expect(DEFAULT_DECIMAL_DIGITS).toBe(5);
+    expect(formatNumber(-12.345678)).toEqual({
+      text: '-12,34568',
+      latex: '-12{,}34568',
+    });
+  });
+
   it('formats negative decimals, zero threshold, and scientific thresholds from original value', () => {
     // Negative number with Spanish comma in text and {,} in KaTeX
     expect(formatNumber(-12.3456, 2)).toEqual({

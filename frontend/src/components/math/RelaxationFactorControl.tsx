@@ -1,4 +1,4 @@
-import { useId, type KeyboardEvent } from 'react';
+import { useId } from 'react';
 import { parseNumericInput, validateRelaxationFactorOmega } from '@cranalisis/backend/numeric';
 import type { MethodError } from '@cranalisis/backend/types';
 import { formatRelaxationRegimeLabel } from '@/format/formatIterative';
@@ -82,11 +82,6 @@ export function evaluateLiveRelaxationOmega(omegaText: string): LiveRelaxationOm
 export interface RelaxationFactorControlProps {
   omegaText: string;
   onOmegaTextChange: (nextOmegaText: string) => void;
-  /**
-   * Optional commit hook for views like ComparisonPage that immediately refresh
-   * confirmed series on pointer/keyboard slider commit or input Enter/blur.
-   */
-  onCommitOmegaText?: (committedOmegaText: string) => void;
   error?: MethodError | null;
   errorElementId?: string;
   disabled?: boolean;
@@ -96,7 +91,6 @@ export interface RelaxationFactorControlProps {
 export function RelaxationFactorControl({
   omegaText,
   onOmegaTextChange,
-  onCommitOmegaText,
   error = null,
   errorElementId,
   disabled = false,
@@ -111,13 +105,6 @@ export function RelaxationFactorControl({
   const isExplicitlyInvalid =
     error !== null && error.code === 'INVALID_INPUT' && error.field === 'relaxationFactorOmega';
   const showInvalidRing = isExplicitlyInvalid || !liveOmega.valid;
-
-  const handleInputKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-    if (event.key === 'Enter' && onCommitOmegaText !== undefined) {
-      event.preventDefault();
-      onCommitOmegaText(omegaText);
-    }
-  };
 
   return (
     <div
@@ -156,12 +143,6 @@ export function RelaxationFactorControl({
             aria-invalid={showInvalidRing}
             aria-describedby={isExplicitlyInvalid && errorElementId ? errorElementId : helpId}
             onChange={(event) => onOmegaTextChange(event.target.value)}
-            onKeyDown={handleInputKeyDown}
-            onBlur={() => {
-              if (onCommitOmegaText !== undefined) {
-                onCommitOmegaText(omegaText);
-              }
-            }}
             className="h-8 w-24 bg-background px-2 text-right text-sm font-medium tabular-nums"
           />
         </div>
@@ -179,12 +160,6 @@ export function RelaxationFactorControl({
             const nextTick = values[0];
             if (nextTick !== undefined) {
               onOmegaTextChange(sliderTickToOmegaText(nextTick));
-            }
-          }}
-          onValueCommit={(values) => {
-            const committedTick = values[0];
-            if (committedTick !== undefined && onCommitOmegaText !== undefined) {
-              onCommitOmegaText(sliderTickToOmegaText(committedTick));
             }
           }}
         />

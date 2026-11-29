@@ -3,7 +3,7 @@ import type { MathNode } from 'mathjs';
 export type Vector = number[];
 export type Matrix = number[][];
 
-export type AppRoute = '#/lu' | '#/jacobi' | '#/gauss-seidel' | '#/newton' | '#/comparar';
+export type AppRoute = '#/lu' | '#/jacobi' | '#/gauss-seidel' | '#/newton';
 
 export const NUMERIC_ZERO_TOLERANCE = 1e-12;
 export const MINIMUM_MATRIX_DIMENSION = 2;

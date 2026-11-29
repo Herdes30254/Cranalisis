@@ -1,6 +1,6 @@
 import { isApproximatelyZero } from '@cranalisis/backend/numeric';
 
-export const DEFAULT_DECIMAL_DIGITS = 6;
+export const DEFAULT_DECIMAL_DIGITS = 5;
 export const MINIMUM_DECIMAL_DIGITS = 2;
 export const MAXIMUM_DECIMAL_DIGITS = 10;
 export const SCIENTIFIC_UPPER_THRESHOLD = 1e6;

@@ -10,8 +10,8 @@ import { parseAugmentedMatrixPaste } from './MatrixInput';
 import { buildHighlightedMatrixLatex } from './MatrixTex';
 
 describe('hash route normalization', () => {
-  it('resolves all five canonical routes and normalizes empty or unknown hashes to #/lu', () => {
-    for (const validHash of ['#/lu', '#/jacobi', '#/gauss-seidel', '#/newton', '#/comparar']) {
+  it('resolves all four canonical routes and normalizes empty, removed, or unknown hashes to #/lu', () => {
+    for (const validHash of ['#/lu', '#/jacobi', '#/gauss-seidel', '#/newton']) {
       expect(resolveRouteFromHash(validHash)).toEqual({
         route: validHash,
         wasNormalized: false,
@@ -19,6 +19,10 @@ describe('hash route normalization', () => {
     }
 
     expect(resolveRouteFromHash('')).toEqual({
+      route: DEFAULT_APP_ROUTE,
+      wasNormalized: true,
+    });
+    expect(resolveRouteFromHash('#/comparar')).toEqual({
       route: DEFAULT_APP_ROUTE,
       wasNormalized: true,
     });

@@ -1,6 +1,5 @@
 import {
   ChevronRight,
-  GitCompareArrows,
   Grid3x3,
   IterationCcw,
   Sigma,
@@ -53,17 +52,10 @@ export const APP_ROUTE_METADATA: readonly [AppRouteMetadata, ...AppRouteMetadata
     category: 'S.L',
   },
   {
-    route: '#/comparar',
-    title: 'Comparar métodos',
-    shortLabel: 'Comparar métodos',
-    subtitle: 'Comparativa Jacobi, Gauss–Seidel y SOR con barrido de ω',
-    category: 'S.L',
-  },
-  {
     route: '#/newton',
     title: 'Newton–Raphson 2×2',
     shortLabel: 'Newton–Raphson 2×2',
-    subtitle: 'Sistemas no lineales con Jacobiana simbólica y curvas implícitas',
+    subtitle: 'Sistemas no lineales con Jacobiana simbólica y error por iteración',
     category: 'N.L',
   },
 ];
@@ -76,8 +68,6 @@ export function getRouteIcon(route: AppRoute) {
       return IterationCcw;
     case '#/gauss-seidel':
       return SlidersHorizontal;
-    case '#/comparar':
-      return GitCompareArrows;
     case '#/newton':
       return Spline;
   }
@@ -197,8 +187,6 @@ export function Sidebar({ activeRoute, isMobileOpen, onCloseMobile }: SidebarPro
         </div>
         <Separator />
         <SidebarNavList activeRoute={activeRoute} />
-        <Separator />
-        <div className="px-4 py-3 text-xs text-muted-foreground">Ejecución 100 % local</div>
       </aside>
 
       <Sheet
@@ -233,8 +221,6 @@ export function Sidebar({ activeRoute, isMobileOpen, onCloseMobile }: SidebarPro
           </SheetHeader>
           <Separator />
           <SidebarNavList activeRoute={activeRoute} onNavigate={onCloseMobile} />
-          <Separator />
-          <div className="px-4 py-3 text-xs text-muted-foreground">Ejecución 100 % local</div>
         </SheetContent>
       </Sheet>
     </>

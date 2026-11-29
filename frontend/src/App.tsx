@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { AppRoute } from '@cranalisis/backend/types';
-import { DEFAULT_DECIMAL_DIGITS, normalizeDecimalDigits } from '@/format/formatNumber';
+import { DEFAULT_DECIMAL_DIGITS } from '@/format/formatNumber';
 import { ErrorBoundary } from '@/components/layout/ErrorBoundary';
 import { Header } from '@/components/layout/Header';
 import {
@@ -11,7 +11,6 @@ import {
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { usePlotTheme } from '@/hooks/usePlotTheme';
 import { useTheme } from '@/hooks/useTheme';
-import { ComparisonPage } from '@/pages/ComparisonPage';
 import { GaussSeidelSorPage } from '@/pages/GaussSeidelSorPage';
 import { JacobiPage } from '@/pages/JacobiPage';
 import { LUPage } from '@/pages/LUPage';
@@ -44,7 +43,6 @@ export function getRouteMetadata(route: AppRoute): AppRouteMetadata {
 export function App() {
   const { theme, isDarkTheme, toggleTheme } = useTheme();
   const plotTheme = usePlotTheme(theme);
-  const [decimalDigits, setDecimalDigits] = useState<number>(DEFAULT_DECIMAL_DIGITS);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState<boolean>(false);
 
   const [activeRoute, setActiveRoute] = useState<AppRoute>(() => {
@@ -98,10 +96,6 @@ export function App() {
             routeTitle={activeRouteMeta.title}
             routeCategory={activeRouteMeta.category}
             routeSubtitle={activeRouteMeta.subtitle}
-            decimalDigits={decimalDigits}
-            onDecimalDigitsChange={(nextDigits) =>
-              setDecimalDigits(normalizeDecimalDigits(nextDigits))
-            }
             isDarkTheme={isDarkTheme}
             onToggleTheme={toggleTheme}
             isMobileMenuOpen={isMobileMenuOpen}
@@ -115,19 +109,24 @@ export function App() {
           >
             <ErrorBoundary key={activeRoute} routeTitle={activeRouteMeta.title}>
               {activeRoute === '#/lu' ? (
-                <LUPage decimalDigits={decimalDigits} theme={theme} plotTheme={plotTheme} />
+                <LUPage decimalDigits={DEFAULT_DECIMAL_DIGITS} plotTheme={plotTheme} />
               ) : activeRoute === '#/jacobi' ? (
-                <JacobiPage decimalDigits={decimalDigits} theme={theme} plotTheme={plotTheme} />
-              ) : activeRoute === '#/gauss-seidel' ? (
-                <GaussSeidelSorPage
-                  decimalDigits={decimalDigits}
+                <JacobiPage
+                  decimalDigits={DEFAULT_DECIMAL_DIGITS}
                   theme={theme}
                   plotTheme={plotTheme}
                 />
-              ) : activeRoute === '#/comparar' ? (
-                <ComparisonPage decimalDigits={decimalDigits} plotTheme={plotTheme} />
+              ) : activeRoute === '#/gauss-seidel' ? (
+                <GaussSeidelSorPage
+                  decimalDigits={DEFAULT_DECIMAL_DIGITS}
+                  theme={theme}
+                  plotTheme={plotTheme}
+                />
               ) : (
-                <NewtonRaphson2x2Page decimalDigits={decimalDigits} plotTheme={plotTheme} />
+                <NewtonRaphson2x2Page
+                  decimalDigits={DEFAULT_DECIMAL_DIGITS}
+                  plotTheme={plotTheme}
+                />
               )}
             </ErrorBoundary>
           </main>
