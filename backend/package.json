@@ -1,0 +1,80 @@
+{
+  "name": "@cranalisis/backend",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Núcleo numérico puro en TypeScript para Cranalisis (LU, Jacobi, Gauss-Seidel/SOR, Newton-Raphson 2x2)",
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./types": {
+      "types": "./src/types.ts",
+      "default": "./src/types.ts"
+    },
+    "./matrixAccess": {
+      "types": "./src/matrixAccess.ts",
+      "default": "./src/matrixAccess.ts"
+    },
+    "./numeric": {
+      "types": "./src/numeric.ts",
+      "default": "./src/numeric.ts"
+    },
+    "./linalg": {
+      "types": "./src/linalg.ts",
+      "default": "./src/linalg.ts"
+    },
+    "./diagonal": {
+      "types": "./src/diagonal.ts",
+      "default": "./src/diagonal.ts"
+    },
+    "./expr/compileSystem": {
+      "types": "./src/expr/compileSystem.ts",
+      "default": "./src/expr/compileSystem.ts"
+    },
+    "./geometry/linearGeometry": {
+      "types": "./src/geometry/linearGeometry.ts",
+      "default": "./src/geometry/linearGeometry.ts"
+    },
+    "./geometry/implicitGrid": {
+      "types": "./src/geometry/implicitGrid.ts",
+      "default": "./src/geometry/implicitGrid.ts"
+    },
+    "./methods/lu": {
+      "types": "./src/methods/lu.ts",
+      "default": "./src/methods/lu.ts"
+    },
+    "./methods/jacobi": {
+      "types": "./src/methods/jacobi.ts",
+      "default": "./src/methods/jacobi.ts"
+    },
+    "./methods/gaussSeidelSor": {
+      "types": "./src/methods/gaussSeidelSor.ts",
+      "default": "./src/methods/gaussSeidelSor.ts"
+    },
+    "./methods/newtonRaphson2x2": {
+      "types": "./src/methods/newtonRaphson2x2.ts",
+      "default": "./src/methods/newtonRaphson2x2.ts"
+    },
+    "./presets/linearPresets": {
+      "types": "./src/presets/linearPresets.ts",
+      "default": "./src/presets/linearPresets.ts"
+    },
+    "./presets/nonlinearPresets": {
+      "types": "./src/presets/nonlinearPresets.ts",
+      "default": "./src/presets/nonlinearPresets.ts"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "mathjs": "^14.0.0"
+  }
+}
