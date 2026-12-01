@@ -1,24 +1,5 @@
-import {
-  ChevronRight,
-  Grid3x3,
-  IterationCcw,
-  Sigma,
-  SlidersHorizontal,
-  Spline,
-  X,
-} from 'lucide-react';
+import { Grid3x3, IterationCcw, Sigma, SlidersHorizontal, Spline } from 'lucide-react';
 import type { AppRoute } from '@cranalisis/backend/types';
-import { Button } from '@/components/ui/button';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import { Separator } from '@/components/ui/separator';
-import {
-  Sheet,
-  SheetClose,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-} from '@/components/ui/sheet';
 import { cn } from '@/lib/utils';
 
 export interface AppRouteMetadata {
@@ -75,154 +56,100 @@ export function getRouteIcon(route: AppRoute) {
 
 export interface SidebarProps {
   activeRoute: AppRoute;
-  isMobileOpen: boolean;
-  onCloseMobile: () => void;
 }
 
 function SidebarNavList({
   activeRoute,
-  onNavigate,
+  compact = false,
 }: {
   activeRoute: AppRoute;
-  onNavigate?: () => void;
+  compact?: boolean;
 }) {
   const linearRoutes = APP_ROUTE_METADATA.filter((item) => item.category === 'S.L');
   const nonlinearRoutes = APP_ROUTE_METADATA.filter((item) => item.category === 'N.L');
 
-  const renderGroup = (
-    groupLabel: string,
-    groupCaption: string,
-    items: readonly AppRouteMetadata[]
-  ) => (
-    <div className="flex flex-col gap-1.5">
-      <div className="flex items-center justify-between gap-2 px-3 py-1">
-        <span className="text-xs font-semibold tracking-wide text-muted-foreground">
-          {groupLabel}
-        </span>
-        <span className="truncate text-xs text-muted-foreground">{groupCaption}</span>
-      </div>
-      <ul className="flex flex-col gap-1">
-        {items.map((item) => {
-          const isActive = item.route === activeRoute;
-          const IconComponent = getRouteIcon(item.route);
-          return (
-            <li key={item.route}>
-              <a
-                href={item.route}
-                onClick={onNavigate}
-                aria-current={isActive ? 'page' : undefined}
-                className={cn(
-                  'group relative flex items-center justify-between gap-2 rounded-md px-3 py-2 text-sm transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                  isActive
-                    ? 'bg-accent font-semibold text-accent-foreground'
-                    : 'text-muted-foreground hover:bg-muted hover:text-foreground'
-                )}
-              >
-                {isActive ? (
-                  <span
-                    aria-hidden="true"
-                    className="absolute inset-y-1.5 left-0 w-1 rounded-r-full bg-primary"
-                  />
-                ) : null}
-                <span className="flex min-w-0 items-center gap-2.5">
-                  <IconComponent
-                    aria-hidden="true"
-                    className={cn(
-                      'size-4 shrink-0',
-                      isActive
-                        ? 'text-primary'
-                        : 'text-muted-foreground group-hover:text-foreground'
-                    )}
-                  />
-                  <span className="truncate">{item.shortLabel}</span>
-                </span>
-                {isActive ? (
-                  <ChevronRight aria-hidden="true" className="size-3.5 shrink-0 text-primary" />
-                ) : null}
-              </a>
-            </li>
-          );
-        })}
-      </ul>
-    </div>
-  );
+  const renderItems = (items: readonly AppRouteMetadata[]) =>
+    items.map((item) => {
+      const isActive = item.route === activeRoute;
+      const IconComponent = getRouteIcon(item.route);
+      return (
+        <a
+          key={item.route}
+          href={item.route}
+          title={item.shortLabel}
+          aria-current={isActive ? 'page' : undefined}
+          className={cn(
+            'relative flex items-center gap-4 rounded-[13px] px-[13px] text-[13.5px] whitespace-nowrap transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring',
+            compact
+              ? 'h-[52px] min-w-0 flex-1 flex-col justify-center gap-0.5 px-1 text-[10.5px]'
+              : 'h-[46px]',
+            isActive
+              ? 'bg-[color-mix(in_srgb,var(--primary)_10%,transparent)] text-foreground'
+              : 'text-muted-foreground hover:bg-[color-mix(in_srgb,var(--primary)_7%,transparent)] hover:text-foreground'
+          )}
+        >
+          <IconComponent aria-hidden="true" className="size-5 shrink-0" />
+          <span className={cn('truncate', compact && 'max-w-full')}>{item.shortLabel}</span>
+          {isActive ? (
+            <span
+              aria-hidden="true"
+              className={cn(
+                'absolute size-[7px] rounded-full bg-primary shadow-[0_0_12px_var(--primary)]',
+                compact ? 'bottom-0.5' : 'right-2.5'
+              )}
+            />
+          ) : null}
+        </a>
+      );
+    });
+
+  if (compact) {
+    return <>{renderItems(APP_ROUTE_METADATA)}</>;
+  }
 
   return (
-    <ScrollArea className="flex-1">
-      <nav aria-label="Métodos numéricos" className="flex flex-col gap-4 px-3 py-4">
-        {renderGroup('S.L', 'Sistemas Lineales', linearRoutes)}
-        <Separator />
-        {renderGroup('N.L', 'Sistemas No Lineales', nonlinearRoutes)}
-      </nav>
-    </ScrollArea>
+    <nav aria-label="Métodos numéricos" className="flex flex-col gap-1 px-0.5">
+      <p className="mt-1 mb-1 px-2 text-[11px] text-muted-foreground">Sistemas lineales</p>
+      {renderItems(linearRoutes)}
+      <p className="mt-2.5 mb-1 px-2 text-[11px] text-muted-foreground">Sistemas no lineales</p>
+      {renderItems(nonlinearRoutes)}
+    </nav>
   );
 }
 
-function SidebarBrandLink({ onNavigate }: { onNavigate?: () => void }) {
+function SidebarBrandLink() {
   return (
     <a
       href="#/lu"
-      onClick={onNavigate}
-      className="flex min-w-0 items-center gap-2.5 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="mb-2.5 flex h-12 items-center gap-3.5 rounded-[14px] px-0.5 outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
-      <div className="flex size-8 shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground">
-        <Sigma aria-hidden="true" className="size-4" />
+      <div className="cr-logo grid size-11 shrink-0 place-items-center rounded-[14px] text-[22px] font-bold text-white">
+        <Sigma aria-hidden="true" className="size-6" />
       </div>
-      <div className="flex min-w-0 flex-col">
-        <span className="truncate text-sm font-semibold tracking-tight text-foreground">
+      <div className="min-w-0">
+        <span className="block truncate text-sm font-semibold tracking-tight text-foreground">
           Cranalisis
         </span>
-        <span className="truncate text-xs text-muted-foreground">Métodos Numéricos</span>
+        <span className="block truncate text-[11.5px] text-muted-foreground">Métodos numéricos</span>
       </div>
     </a>
   );
 }
 
-export function Sidebar({ activeRoute, isMobileOpen, onCloseMobile }: SidebarProps) {
+export function Sidebar({ activeRoute }: SidebarProps) {
   return (
     <>
-      <aside className="hidden lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-64 lg:shrink-0 lg:flex-col lg:border-r lg:border-border lg:bg-card">
-        <div className="flex h-16 items-center px-4">
-          <SidebarBrandLink />
-        </div>
-        <Separator />
+      <aside className="cr-glass sticky top-0 hidden h-screen w-[248px] shrink-0 flex-col gap-1 border-r p-4 lg:flex">
+        <SidebarBrandLink />
         <SidebarNavList activeRoute={activeRoute} />
       </aside>
 
-      <Sheet
-        open={isMobileOpen}
-        onOpenChange={(nextOpen) => {
-          if (!nextOpen) {
-            onCloseMobile();
-          }
-        }}
+      <nav
+        aria-label="Métodos numéricos"
+        className="cr-glass fixed inset-x-0 bottom-0 z-40 flex h-[calc(64px+env(safe-area-inset-bottom,0px))] items-stretch justify-around gap-1 border-t px-2 pt-1.5 pb-[calc(6px+env(safe-area-inset-bottom,0px))] lg:hidden"
       >
-        <SheetContent
-          side="left"
-          showCloseButton={false}
-          className="w-72 gap-0 bg-card p-0 sm:max-w-72 lg:hidden"
-        >
-          <SheetHeader className="flex h-16 flex-row items-center justify-between gap-2 px-4 py-0">
-            <SheetTitle className="sr-only">Navegación de métodos</SheetTitle>
-            <SheetDescription className="sr-only">
-              Seleccione un método numérico lineal o no lineal.
-            </SheetDescription>
-            <SidebarBrandLink onNavigate={onCloseMobile} />
-            <SheetClose asChild>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon-sm"
-                aria-label="Cerrar menú de navegación"
-              >
-                <X />
-              </Button>
-            </SheetClose>
-          </SheetHeader>
-          <Separator />
-          <SidebarNavList activeRoute={activeRoute} onNavigate={onCloseMobile} />
-        </SheetContent>
-      </Sheet>
+        <SidebarNavList activeRoute={activeRoute} compact />
+      </nav>
     </>
   );
 }

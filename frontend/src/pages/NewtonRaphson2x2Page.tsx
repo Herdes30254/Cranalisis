@@ -380,6 +380,7 @@ export function NewtonRaphson2x2Page({
                 type="button"
                 variant={isSelected ? 'default' : 'outline'}
                 size="sm"
+                className="rounded-full"
                 onClick={() => handleLoadPreset(preset)}
               >
                 {NEWTON_PRESET_LABELS[preset.id]}

@@ -1,6 +1,3 @@
-import { Menu } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import { ThemeToggle } from './ThemeToggle';
 
 export interface HeaderProps {
@@ -9,8 +6,6 @@ export interface HeaderProps {
   routeSubtitle: string;
   isDarkTheme: boolean;
   onToggleTheme: () => void;
-  isMobileMenuOpen: boolean;
-  onOpenMobileMenu: () => void;
 }
 
 export function Header({
@@ -19,47 +14,22 @@ export function Header({
   routeSubtitle,
   isDarkTheme,
   onToggleTheme,
-  isMobileMenuOpen,
-  onOpenMobileMenu,
 }: HeaderProps) {
   const categoryDescription =
     routeCategory === 'S.L' ? 'Sistemas lineales' : 'Sistemas no lineales';
 
   return (
-    <header className="sticky top-0 z-30 border-b border-border bg-background/95 px-4 py-3 backdrop-blur-xs lg:px-6">
-      <div className="mx-auto flex min-h-10 w-full max-w-[1440px] flex-wrap items-center justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-3">
-          <Button
-            type="button"
-            variant="outline"
-            size="icon-sm"
-            className="lg:hidden"
-            onClick={onOpenMobileMenu}
-            aria-label="Abrir menú de navegación"
-            aria-expanded={isMobileMenuOpen}
-          >
-            <Menu />
-          </Button>
-
-          <div className="flex min-w-0 flex-col gap-0.5">
-            <div className="flex items-center gap-2">
-              <h1 className="truncate text-lg font-semibold tracking-tight text-foreground lg:text-xl">
-                {routeTitle}
-              </h1>
-              <Badge variant="secondary" title={categoryDescription}>
-                {routeCategory}
-              </Badge>
-            </div>
-            <p className="hidden truncate text-xs text-muted-foreground sm:block">
-              {routeSubtitle}
-            </p>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-3">
-          <ThemeToggle isDarkTheme={isDarkTheme} onToggleTheme={onToggleTheme} />
-        </div>
+    <header className="mx-auto flex w-full max-w-[1440px] flex-wrap items-center justify-between gap-4 px-4 pt-6 pb-5 lg:px-11 lg:pt-[26px] lg:pb-[22px]">
+      <div className="min-w-0">
+        <h1 className="text-[clamp(1.625rem,3.4vw,2.375rem)] leading-[1.1] font-bold tracking-[-0.03em] text-foreground">
+          {routeTitle}
+        </h1>
+        <p className="mt-1.5 max-w-2xl text-sm text-muted-foreground" title={categoryDescription}>
+          {routeSubtitle}
+        </p>
       </div>
+
+      <ThemeToggle isDarkTheme={isDarkTheme} onToggleTheme={onToggleTheme} />
     </header>
   );
 }

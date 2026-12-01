@@ -27,7 +27,7 @@ export function Panel({
   contentClassName,
 }: PanelProps) {
   return (
-    <Card className={cn('gap-4 border-border py-5', className)}>
+    <Card className={cn('gap-4 py-5', className)}>
       <CardHeader className="px-5">
         <CardTitle className="text-base tracking-tight">{title}</CardTitle>
         {description !== undefined ? <CardDescription>{description}</CardDescription> : null}
@@ -53,11 +53,11 @@ export function MethodWorkspaceLayout({
   return (
     <div
       className={cn(
-        'grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,38fr)_minmax(0,62fr)] lg:items-start',
+        'grid grid-cols-1 gap-[22px] lg:grid-cols-[minmax(330px,440px)_minmax(0,1fr)] lg:items-start',
         className
       )}
     >
-      <section aria-label="Entradas y controles" className="flex min-w-0 flex-col gap-4">
+      <section aria-label="Entradas y controles" className="flex min-w-0 flex-col gap-[18px] lg:sticky lg:top-4">
         {inputsColumn}
       </section>
       <section aria-label="Resultados y visualización" className="flex min-w-0 flex-col gap-4">

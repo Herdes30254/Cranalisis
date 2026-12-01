@@ -226,7 +226,7 @@ function SubstitutionCollapsibleSection({
     <Collapsible
       open={isOpen}
       onOpenChange={setIsOpen}
-      className="rounded-xl border border-border bg-card shadow-sm"
+      className="cr-glass rounded-[16px]"
     >
       <CollapsibleTrigger asChild>
         <button
@@ -454,6 +454,7 @@ export function LUPage({ decimalDigits, plotTheme }: LUPageProps) {
                 type="button"
                 variant={isSelected ? 'default' : 'outline'}
                 size="sm"
+                className="rounded-full"
                 onClick={() => handleLoadPreset(preset)}
               >
                 {LU_PRESET_LABELS[preset.id] ?? preset.id}
@@ -515,7 +516,7 @@ export function LUPage({ decimalDigits, plotTheme }: LUPageProps) {
 
           <Separator />
 
-          <div className="flex items-center justify-between gap-3 rounded-lg border border-border bg-muted/30 px-3.5 py-2.5">
+          <div className="flex items-center justify-between gap-3 rounded-[14px] border border-[var(--line)] bg-[color-mix(in_srgb,var(--primary)_7%,transparent)] px-3.5 py-3">
             <div className="flex flex-col gap-0.5">
               <Label htmlFor={pivotingSwitchId} className="text-sm font-medium text-foreground">
                 Pivoteo parcial (PA = LU)

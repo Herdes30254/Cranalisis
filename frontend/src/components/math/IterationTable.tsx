@@ -94,7 +94,7 @@ export function IterationTable({
   return (
     <div
       className={cn(
-        'overflow-hidden rounded-xl border border-border bg-card shadow-sm [&_[data-slot=table-container]]:max-h-[420px] [&_[data-slot=table-container]]:overflow-y-auto',
+        'cr-glass overflow-hidden rounded-[16px] [&_[data-slot=table-container]]:max-h-[420px] [&_[data-slot=table-container]]:overflow-y-auto',
         className
       )}
     >

@@ -548,6 +548,7 @@ export function JacobiPage({ decimalDigits, theme, plotTheme }: JacobiPageProps)
                 type="button"
                 variant={isSelected ? 'default' : 'outline'}
                 size="sm"
+                className="rounded-full"
                 onClick={() => handleLoadPreset(preset)}
               >
                 {JACOBI_PRESET_LABELS[preset.id] ?? preset.id}

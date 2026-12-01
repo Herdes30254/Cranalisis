@@ -65,7 +65,7 @@ export function StepControls({
       aria-label={ariaLabel}
       onKeyDown={handleToolbarKeyDown}
       className={cn(
-        'flex flex-col gap-3 rounded-xl border border-border bg-card px-5 py-3.5 shadow-sm',
+        'cr-glass flex flex-col gap-3 rounded-[16px] px-5 py-3.5',
         className
       )}
     >

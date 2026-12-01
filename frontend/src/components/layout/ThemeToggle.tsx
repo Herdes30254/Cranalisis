@@ -1,5 +1,4 @@
 import { Moon, Sun } from 'lucide-react';
-import { Switch } from '@/components/ui/switch';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
 
@@ -14,28 +13,28 @@ export function ThemeToggle({ isDarkTheme, onToggleTheme }: ThemeToggleProps) {
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <div className="flex h-8 items-center gap-2 rounded-md border border-border bg-card px-2.5 shadow-xs">
+        <button
+          type="button"
+          onClick={onToggleTheme}
+          aria-label={toggleLabel}
+          className="relative h-10 w-[78px] shrink-0 rounded-full border border-[var(--line)] bg-[var(--panel)] backdrop-blur-md outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
           <Sun
             aria-hidden="true"
-            className={cn(
-              'size-4 transition-colors',
-              isDarkTheme ? 'text-muted-foreground' : 'text-foreground'
-            )}
-          />
-          <Switch
-            id="theme-mode-switch"
-            checked={isDarkTheme}
-            onCheckedChange={onToggleTheme}
-            aria-label={toggleLabel}
+            className="absolute top-[11px] left-3 size-[17px] text-foreground"
           />
           <Moon
             aria-hidden="true"
+            className="absolute top-[11px] right-3 size-[17px] text-foreground"
+          />
+          <span
+            aria-hidden="true"
             className={cn(
-              'size-4 transition-colors',
-              isDarkTheme ? 'text-foreground' : 'text-muted-foreground'
+              'absolute top-1 left-1 size-[30px] rounded-full bg-gradient-to-br from-primary to-[var(--accent-2)] transition-transform duration-500 ease-[var(--ease-out)]',
+              isDarkTheme && 'translate-x-[38px]'
             )}
           />
-        </div>
+        </button>
       </TooltipTrigger>
       <TooltipContent side="bottom">{toggleLabel}</TooltipContent>
     </Tooltip>

@@ -545,6 +545,7 @@ export function GaussSeidelSorPage({
                 type="button"
                 variant={isSelected ? 'default' : 'outline'}
                 size="sm"
+                className="rounded-full"
                 onClick={() => handleLoadPreset(preset)}
               >
                 {GS_PRESET_LABELS[preset.id] ?? preset.id}

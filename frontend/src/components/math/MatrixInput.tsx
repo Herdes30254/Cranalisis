@@ -375,7 +375,7 @@ export function MatrixInput({
         </CollapsibleContent>
       </Collapsible>
 
-      <div className="overflow-x-auto rounded-lg border border-border bg-card p-3">
+      <div className="overflow-x-auto rounded-2xl border border-[var(--line)] bg-[color-mix(in_srgb,var(--primary)_7%,transparent)] p-3.5">
         <table className="w-full border-collapse">
           <thead>
             <tr>

@@ -43,7 +43,6 @@ export function getRouteMetadata(route: AppRoute): AppRouteMetadata {
 export function App() {
   const { theme, isDarkTheme, toggleTheme } = useTheme();
   const plotTheme = usePlotTheme(theme);
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState<boolean>(false);
 
   const [activeRoute, setActiveRoute] = useState<AppRoute>(() => {
     const resolved = resolveRouteFromHash(window.location.hash);
@@ -60,7 +59,6 @@ export function App() {
         window.history.replaceState(null, '', resolved.route);
       }
       setActiveRoute(resolved.route);
-      setIsMobileMenuOpen(false);
     };
 
     window.addEventListener('hashchange', handleHashChange);
@@ -73,7 +71,7 @@ export function App() {
 
   return (
     <TooltipProvider>
-      <div className="flex min-h-screen bg-background text-foreground">
+      <div className="flex min-h-screen bg-transparent text-foreground">
         <a
           href="#main-content"
           onClick={(event) => {
@@ -85,11 +83,7 @@ export function App() {
           Saltar al contenido principal
         </a>
 
-        <Sidebar
-          activeRoute={activeRoute}
-          isMobileOpen={isMobileMenuOpen}
-          onCloseMobile={() => setIsMobileMenuOpen(false)}
-        />
+        <Sidebar activeRoute={activeRoute} />
 
         <div className="flex min-w-0 flex-1 flex-col">
           <Header
@@ -98,14 +92,12 @@ export function App() {
             routeSubtitle={activeRouteMeta.subtitle}
             isDarkTheme={isDarkTheme}
             onToggleTheme={toggleTheme}
-            isMobileMenuOpen={isMobileMenuOpen}
-            onOpenMobileMenu={() => setIsMobileMenuOpen(true)}
           />
 
           <main
             id="main-content"
             tabIndex={-1}
-            className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 outline-none lg:px-6"
+            className="mx-auto w-full max-w-[1440px] flex-1 px-4 pb-28 outline-none lg:px-11 lg:pb-14"
           >
             <ErrorBoundary key={activeRoute} routeTitle={activeRouteMeta.title}>
               {activeRoute === '#/lu' ? (
